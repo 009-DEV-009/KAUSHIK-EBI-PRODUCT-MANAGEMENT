@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102a21">
+  <title>Bulk Upload | Ekequinaata Botanics India</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #102a21;
+      --forest-soft: #1b3c2d;
+      --moss: #7a9a64;
+      --cream: #f5f2e9;
+      --paper: #fffefa;
+      --ink: #1d2b22;
+      --muted: #778177;
+      --line: #e4e6dc;
+      --gold: #d3b77b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(122, 154, 100, .12), transparent 22rem),
+        radial-gradient(circle at 92% 92%, rgba(211, 183, 123, .10), transparent 18rem),
+        var(--cream);
+      color: var(--ink);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .page {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      animation: arrive 700ms cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--forest);
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(16, 42, 33, .18);
+      border-radius: 50%;
+      color: var(--moss);
+    }
+
+    .mark svg { width: 25px; height: 25px; }
+
+    .wordmark-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      letter-spacing: .12em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .wordmark-sub {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: .18em;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--forest-soft);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: color .2s ease, transform .2s ease;
+    }
+
+    .back-link:hover { color: var(--moss); transform: translateX(-3px); }
+    .back-link:focus-visible,
+    button:focus-visible,
+    .dropzone:focus-visible {
+      outline: 3px solid rgba(122, 154, 100, .32);
+      outline-offset: 3px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid rgba(16, 42, 33, .08);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 24px 70px rgba(34, 48, 34, .11);
+    }
+
+    .card-header {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 30px;
+      padding: 38px 46px 30px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(ellipse at 95% 0%, rgba(162, 184, 116, .16), transparent 43%),
+        var(--paper);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 10px;
+      color: var(--moss);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 22px;
+      height: 1px;
+      background: var(--gold);
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 400;
+      letter-spacing: -.04em;
+    }
+
+    .intro {
+      max-width: 590px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .step-pill {
+      min-width: 92px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .upload-panel {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) 240px;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 30px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfaf5;
+    }
+
+    .dropzone {
+      position: relative;
+      min-height: 140px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1.5px dashed rgba(16, 42, 33, .22);
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(122,154,100,.09), transparent 7rem),
+        rgba(255, 255, 252, .82);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .25s ease, background .25s ease, transform .25s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragging {
+      border-color: var(--moss);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(122,154,100,.16), transparent 8rem),
+        #fff;
+      transform: translateY(-2px);
+    }
+
+    .dropzone.has-file {
+      border-style: solid;
+      border-color: rgba(122, 154, 100, .55);
+    }
+
+    .dropzone-content { max-width: 360px; padding: 14px 18px; }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      margin: 0 auto 10px;
+      place-items: center;
+      border: 1px solid rgba(16,42,33,.10);
+      border-radius: 50%;
+      background: #f0f3e8;
+      color: var(--forest);
+      box-shadow: 0 10px 24px rgba(16,42,33,.07);
+      transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .dropzone:hover .upload-icon { transform: translateY(-5px) rotate(-2deg); }
+    .upload-icon svg { width: 23px; height: 23px; }
+
+    .drop-title {
+      display: block;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+    }
+
+    .drop-sub {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    #excelInput {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 0;
+    }
+
+    button {
+      min-height: 46px;
+      border: none;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    button:not(:disabled):hover { transform: translateY(-2px); }
+
+    #uploadBtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--forest);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(16,42,33,.14);
+    }
+
+    #uploadBtn:not(:disabled):hover {
+      background: var(--forest-soft);
+      box-shadow: 0 13px 28px rgba(16,42,33,.20);
+    }
+
+    #uploadBtn:disabled {
+      background: #ccd2c8;
+      color: #f8faf7;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #templateBtn {
+      background: transparent;
+      color: var(--forest-soft);
+      border: 1px solid var(--line);
+    }
+
+    #templateBtn:hover { background: #f3f5ed; }
+
+    .preview-panel {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex: 0 0 auto;
+      height: clamp(560px, calc(100vh - 370px), 900px);
+      flex-direction: column;
+      padding: 28px 30px 24px;
+      background: var(--paper);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .preview-heading {
+      min-width: 0;
+    }
+
+    .preview-title {
+      margin: 0;
+      color: var(--forest);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: 400;
+    }
+
+    #status {
+      min-height: 20px;
+      max-width: 290px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: left;
+    }
+
+    #status.ready { color: #56723f; }
+    #status.error { color: #a34d43; }
+
+    .scroll-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 34px);
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .scroll-controls button {
+      min-height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--forest-soft);
+    }
+
+    .scroll-controls button:hover {
+      background: #f3f5ed;
+    }
+
+    .scroll-controls svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .table-wrap {
+      position: relative;
+      min-height: 0;
+      flex: 1;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      transition: opacity .25s ease;
+      scroll-behavior: smooth;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #9aa397;
+      font-size: 12px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .empty-state svg {
+      display: block;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 10px;
+      opacity: .55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    th, td {
+      height: 42px;
+      padding: 9px 12px;
+      border-bottom: 1px solid #edf0e8;
+      text-align: left;
+    }
+
+    th {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      background: #f4f5ef;
+      color: #667268;
+      font-size: 9px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    th:first-child { border-radius: 11px 0 0; }
+    th:last-child { border-radius: 0 11px 0 0; }
+    tbody tr { animation: rowIn 400ms both; }
+    tbody tr:nth-child(n+2) { animation-delay: 35ms; }
+    tbody tr:nth-child(n+3) { animation-delay: 70ms; }
+    tbody tr:nth-child(n+4) { animation-delay: 105ms; }
+    tbody tr:hover td { background: #fafbf7; }
+
+    .footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--line);
+      color: #849084;
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255,255,255,.38);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateX(8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    @media (max-width: 820px) {
+      body { padding: 18px 14px; }
+      .card-header { align-items: flex-start; padding: 28px 24px 24px; }
+      .step-pill { display: none; }
+      .upload-panel { grid-template-columns: minmax(0, 1fr) 200px; padding: 18px 24px; }
+      .preview-panel { height: clamp(560px, 72vh, 760px); }
+    }
+
+    @media (max-width: 520px) {
+      .topbar { align-items: flex-start; }
+      .wordmark-name { font-size: 12px; }
+      .wordmark-sub { font-size: 8px; }
+      .back-link { margin-top: 12px; }
+      .card { border-radius: 14px; }
+      .card-header { padding: 24px 18px 20px; }
+      h1 { font-size: 31px; }
+      .upload-panel, .preview-panel { padding: 22px 18px; }
+      .upload-panel { grid-template-columns: 1fr; }
+      .dropzone { min-height: 150px; }
+      .actions { grid-template-columns: 1fr 1fr; }
+      .preview-header { align-items: flex-start; }
+      #status { max-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="wordmark" aria-label="Ekequinaata Botanics India">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+            <path d="M12 21V8"/>
+            <path d="M12 12C8.2 12 5.5 9.8 5.5 6.2c3.8 0 6.5 2.2 6.5 5.8Z"/>
+            <path d="M12 15.5c3.8 0 6.5-2.2 6.5-5.8-3.8 0-6.5 2.2-6.5 5.8Z"/>
+            <path d="M12 21c-2.8-1.4-4.7-3.4-5.6-6"/>
+          </svg>
+        </div>
+        <div class="wordmark-name">
+          Ekequinaata Botanics
+          <span class="wordmark-sub">INDIA</span>
+        </div>
+      </div>
+      <a class="back-link" href="product_stock_out.html">
+        <span aria-hidden="true">&larr;</span> Stock Out
+      </a>
+    </header>
+
+    <section class="card">
+      <header class="card-header">
+        <div>
+          <p class="eyebrow">Stock management</p>
+          <h1>Bulk upload</h1>
+          <p class="intro">Import product stock-out entries from Excel, review the parsed records, then save them to the sheet.</p>
+        </div>
+        <div class="step-pill">Step 01 / 02</div>
+      </header>
+
+      <div class="workspace">
+        <aside class="upload-panel">
+          <label class="dropzone" id="dropzone" for="excelInput" tabindex="0">
+            <input type="file" id="excelInput" accept=".xlsx,.xls">
+            <div class="dropzone-content">
+              <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/>
+                  <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>
+                </svg>
+              </div>
+              <span class="drop-title" id="dropTitle">Choose an Excel file</span>
+              <span class="drop-sub" id="dropSub">or drag and drop .xlsx or .xls here</span>
+            </div>
+          </label>
+
+          <div class="actions">
+            <button type="button" id="uploadBtn" disabled>
+              <span id="uploadLabel">Save to Google Sheet</span>
+            </button>
+            <button type="button" id="templateBtn">Download sample template</button>
+          </div>
+        </aside>
+
+        <section class="preview-panel">
+          <div class="preview-header">
+            <div class="preview-heading">
+              <h2 class="preview-title">Data preview</h2>
+              <div id="status" role="status" aria-live="polite">Waiting for an Excel file</div>
+            </div>
+            <div class="scroll-controls" aria-label="Preview scroll controls">
+              <button type="button" aria-label="Scroll preview left" data-scroll="left" aria-controls="previewWrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" aria-label="Scroll preview right" data-scroll="right" aria-controls="previewWrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <button type="button" aria-label="Scroll preview up" data-scroll="up" aria-controls="previewWrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>
+              </button>
+              <button type="button" aria-label="Scroll preview down" data-scroll="down" aria-controls="previewWrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="previewWrap">
+            <div class="empty-state" id="emptyState">
+              <div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/>
+                  <path d="M3 9h18M8 9v11M13 13h4M13 16h3"/>
+                </svg>
+                Your parsed rows will appear here
+              </div>
+            </div>
+            <table id="previewTable">
+              <thead>
+                <tr>
+                  <th>Timestamp</th><th>Operation date</th><th>Customer name</th><th>Customer ID</th>
+                  <th>Product name</th><th>Bill no</th><th>Transporter name</th><th>Type of dispatch</th>
+                  <th>Docket no</th><th>Batch no</th><th>Stock-out qty</th><th>Image</th><th>Remark</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <footer class="footer">Ekequinaata Botanics India &bull; Secure inventory intake</footer>
+    </section>
+  </main>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxtu1BIuCJKcFSA5XORw2u_zD_6bNtQjEDrtCLPEIVZ0K9_t88W5cAt_SC254KRDkX0hw/exec';
+    let parsedRows = [];
+
+    function normalizeHeader(h) {
+      return String(h || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    }
+
+    function setStatus(message, type = '') {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = type;
+    }
+
+    function formatDateValue(value) {
+      if (value instanceof Date) return value.toISOString().split('T')[0];
+      if (value === '' || value == null) return '';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? value : date.toISOString().split('T')[0];
+    }
+
+    function parseFile(file) {
+      const uploadBtn = document.getElementById('uploadBtn');
+      const dropzone = document.getElementById('dropzone');
+      const tbody = document.querySelector('#previewTable tbody');
+      const emptyState = document.getElementById('emptyState');
+      const dropTitle = document.getElementById('dropTitle');
+      const dropSub = document.getElementById('dropSub');
+
+      parsedRows = [];
+      tbody.innerHTML = '';
+      uploadBtn.disabled = true;
+      emptyState.style.display = 'grid';
+
+      if (!file) return;
+      if (!/\.(xlsx|xls)$/i.test(file.name)) {
+        setStatus('Please select an .xlsx or .xls file.', 'error');
+        return;
+      }
+
+      dropzone.classList.add('has-file');
+      dropTitle.textContent = file.name;
+      dropSub.textContent = 'Reading spreadsheet...';
+      setStatus('Reading spreadsheet...');
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          if (rawJson.length === 0) {
+            setStatus('The selected Excel file has no data rows.', 'error');
+            dropSub.textContent = 'Choose another spreadsheet';
+            return;
+          }
+
+          parsedRows = rawJson.map(row => {
+            const mapped = {};
+            for (const key in row) mapped[normalizeHeader(key)] = row[key];
+            let timestamp = '';
+            if (mapped['TIMESTAMP']) {
+              const date = new Date(mapped['TIMESTAMP']);
+              timestamp = Number.isNaN(date.getTime()) ? String(mapped['TIMESTAMP']) : date.toISOString();
+            }
+            return {
+              timestamp,
+              operationDate: formatDateValue(mapped['OPERATION DATE']),
+              customerName: mapped['CUSTOMER NAME'] || '',
+              customerId: mapped['CUSTOMER ID'] || '',
+              productName: mapped['PRODUCT NAME'] || '',
+              billNo: mapped['BILL NO'] || '',
+              transpoterName: mapped['TRANSPOTER NAME'] || mapped['TRANSPORTER NAME'] || '',
+              typeOfDispatch: mapped['TYPE OF DISPATCH'] || '',
+              docketNo: mapped['DOCKET NO'] || '',
+              batchNo: mapped['BATCH NO'] || '',
+              stockOutQty: mapped['STOCK - OUT QTY'] || mapped['STOCK-OUT QTY'] || '',
+              image: mapped['IMAGE'] || '',
+              remark: mapped['REMARK'] || ''
+            };
+          });
+
+          parsedRows.forEach(row => {
+            const tr = document.createElement('tr');
+            [
+              row.timestamp || '(Auto)', row.operationDate, row.customerName, row.customerId,
+              row.productName, row.billNo, row.transpoterName, row.typeOfDispatch,
+              row.docketNo, row.batchNo, row.stockOutQty, row.image, row.remark
+            ].forEach(value => {
+              const td = document.createElement('td');
+              td.textContent = value;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+
+          emptyState.style.display = 'none';
+          uploadBtn.disabled = false;
+          dropSub.textContent = `${parsedRows.length} row${parsedRows.length === 1 ? '' : 's'} ready to review`;
+          setStatus(`Ready to upload ${parsedRows.length} row${parsedRows.length === 1 ? '' : 's'}.`, 'ready');
+        } catch (err) {
+          setStatus('Error reading Excel file: ' + err.message, 'error');
+          dropSub.textContent = 'Choose another spreadsheet';
+        }
+      };
+
+      reader.onerror = () => setStatus('The file could not be read.', 'error');
+      reader.readAsArrayBuffer(file);
+    }
+
+    const excelInput = document.getElementById('excelInput');
+    excelInput.addEventListener('change', event => parseFile(event.target.files[0]));
+
+    document.querySelectorAll('[data-scroll]').forEach(button => {
+      button.addEventListener('click', () => {
+        const preview = document.getElementById('previewWrap');
+        const direction = button.dataset.scroll;
+        const distance = Math.max(220, Math.floor(
+          direction === 'left' || direction === 'right' ? preview.clientWidth * 0.7 : preview.clientHeight * 0.7
+        ));
+        preview.scrollBy({
+          left: direction === 'left' ? -distance : direction === 'right' ? distance : 0,
+          top: direction === 'up' ? -distance : direction === 'down' ? distance : 0,
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragenter', event => {
+      event.preventDefault();
+      dropzone.classList.add('dragging');
+    });
+    dropzone.addEventListener('dragover', event => event.preventDefault());
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragging'));
+    dropzone.addEventListener('drop', event => {
+      event.preventDefault();
+      dropzone.classList.remove('dragging');
+      if (event.dataTransfer.files[0]) parseFile(event.dataTransfer.files[0]);
+    });
+    dropzone.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        excelInput.click();
+      }
+    });
+
+    document.getElementById('uploadBtn').addEventListener('click', async function () {
+      if (parsedRows.length === 0) return;
+      const uploadBtn = this;
+      const uploadLabel = document.getElementById('uploadLabel');
+      uploadBtn.disabled = true;
+      uploadLabel.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Saving rows...</span>';
+      setStatus('Saving rows to Google Sheet...');
+
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ rows: parsedRows })
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          setStatus(`Upload complete: saved ${result.inserted} row${result.inserted === 1 ? '' : 's'} successfully.`, 'ready');
+          excelInput.value = '';
+          parsedRows = [];
+          document.querySelector('#previewTable tbody').innerHTML = '';
+          document.getElementById('emptyState').style.display = 'grid';
+          document.getElementById('dropzone').classList.remove('has-file');
+          document.getElementById('dropTitle').textContent = 'Choose an Excel file';
+          document.getElementById('dropSub').textContent = 'or drag and drop .xlsx or .xls here';
+          uploadBtn.disabled = true;
+        } else {
+          setStatus('Error: ' + result.message, 'error');
+          uploadBtn.disabled = false;
+        }
+      } catch (err) {
+        setStatus('Upload failed: ' + err.message, 'error');
+        uploadBtn.disabled = false;
+      } finally {
+        uploadLabel.textContent = 'Save to Google Sheet';
+      }
+    });
+
+    document.getElementById('templateBtn').addEventListener('click', function () {
+      const headers = [[
+        'Timestamp','OPERATION DATE','CUSTOMER NAME','CUSTOMER ID','PRODUCT NAME','BILL NO',
+        'TRANSPOTER NAME','TYPE OF DISPATCH','DOCKET NO','BATCH NO','STOCK - OUT QTY','IMAGE','REMARK'
+      ]];
+      const ws = XLSX.utils.aoa_to_sheet(headers);
+      ws['!cols'] = headers[0].map((_, i) => ({ wch: i === 12 ? 24 : 18 }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template');
+      XLSX.writeFile(wb, 'Stock_Out_Template.xlsx');
+    });
+  </script>
+</body>
+</html>
