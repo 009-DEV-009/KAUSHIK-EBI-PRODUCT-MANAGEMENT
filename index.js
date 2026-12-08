@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtu1BIuCJKcFSA5XORw2u_zD_6bNtQjEDrtCLPEIVZ0K9_t88W5cAt_SC254KRDkX0hw/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVMLy54NPohRjQdZ2mHSS0GnL5hkwsXHXgY8o_SGANHyrJzu9HFsokMJZBjB5SulQy/exec";
 
 const form = document.getElementById("login-form");
 const note = document.getElementById("form-note");
